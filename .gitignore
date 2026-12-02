@@ -1,0 +1,26 @@
+
+# Private credentials
+.env
+.env.*
+!.env.example
+config.local.php
+
+# Database backups
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+!database/schema.sql
+
+# Private customer files
+uploads/
+backups/
+logs/
+
+# Dependencies
+node_modules/
+vendor/
+
+# System files
+.DS_Store
+Thumbs.db
