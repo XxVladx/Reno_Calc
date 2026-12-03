@@ -11,6 +11,7 @@ config.local.php
 *.sqlite3
 *.sql
 !database/schema.sql
+!reno_db.sql
 
 # Private customer files
 uploads/
