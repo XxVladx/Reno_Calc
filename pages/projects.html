@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>Reno Calc - Saved projects</title>
+    <link href="../assets/style.css" rel="stylesheet" />
+    <link href="../assets/print.css" rel="stylesheet" />
+</head>
+
+<body data-page="projects" data-root="..">
+    <script src="../js/layout.js"></script>
+    <script>rcHeader()</script>
+    <main>
+<section class="panel" id="projectsSection">
+            <h2 data-t="projectsTitle">Saved projects</h2>
+            <div class="projectlist">
+                <select aria-label="Saved projects" id="savedProjects">
+                </select>
+                <button data-t="newProject" id="newProject">New estimate</button>
+                <button data-t="saveLocal" id="saveLocal">Save to this device</button>
+                <button class="secondary" data-t="openLocal" id="openLocal">Open selected</button>
+                <button class="secondary" data-t="deleteLocal" id="deleteLocal">Delete selected</button>
+                <button id="finalizeEstimate" type="button">Finalize estimate</button>
+                <button class="secondary" hidden="" id="unlockEstimate" type="button">Unlock estimate</button>
+                <span aria-live="polite" id="lockStatus" role="status">
+                </span>
+                <button id="backupAll" type="button">Backup all projects</button>
+                <button id="restoreAll" type="button">Restore backup</button>
+                <input accept=".json,application/json" hidden="" id="backupFile" type="file" />
+            </div>
+            <p aria-live="polite" class="status" id="projectStatus">
+            </p>
+            <p aria-live="polite" class="muted" id="draftStatus">
+            </p>
+            <p aria-live="polite" class="muted" id="backupStatus">
+            </p>
+            <!-- <p class="muted" data-t="localWarning">Projects saved on this device can be lost if browser data is cleared. Export a JSON backup for safekeeping.</p> -->
+        </section>
+    </main>
+    <script>rcFooter()</script>
+    <script src="../js/translations.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/settings.js"></script>
+    <script src="../js/estimate.js"></script>
+    <script src="../js/cost_profit.js"></script>
+    <script src="../js/projects.js"></script>
+    <script src="../js/invoices.js"></script>
+    <script>rcAfter()</script>
+</body>
+
+</html>

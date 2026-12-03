@@ -1,3 +1,4 @@
+/* Reno Calc - screen styles. Print / PDF styles are in print.css */
 /* Reno Calc 0.4.8 — application styles and print styles */
 body{font:15px system-ui;background:#f2f5f7;color:#163245;margin:0}
 header{background:#153b50;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
@@ -30,26 +31,11 @@ td,th{padding:7px;border-bottom:1px solid #ddd}
 .quotehead img{max-height:85px;max-width:150px}
 .signature{display:flex;gap:40px;margin-top:50px}
 .signature span{border-top:1px solid #777;flex:1;padding-top:8px}
-@media print{
-  header,.panel,.modal{display:none!important}
-  body{background:white}
-  main{max-width:none;margin:0}
-  .quote{display:block}
-  .quote table{min-width:0}
-  thead{display:table-header-group}
-  tfoot{display:table-footer-group}
-  tr{break-inside:avoid}
-  .quotehead,.summary,.signature{break-inside:avoid}
-  @page{margin:15mm}
-}
 .projectlist{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .projectlist select{width:min(100%,420px)}
 .projectlist button{white-space:nowrap}
 .status{font-size:12px;color:#286b60}
 .warning{color:#9b4a21}
-@media print{
-  .projectlist{display:none!important}
-}
 @media print{
   @page{size:A4;margin:16mm 14mm}
   body{font-family:Arial,sans-serif;color:#183247;font-size:10pt}
@@ -81,9 +67,6 @@ td,th{padding:7px;border-bottom:1px solid #ddd}
   .quote.preview-visible table{min-width:0;table-layout:fixed}
   .quote.preview-visible td,.quote.preview-visible th{overflow-wrap:anywhere}
   .quote.preview-visible .quotehead{gap:16px}
-}
-@media print{
-  #preview{display:none!important}
 }
 /* Reno Calc 0.3.7: professional, shared screen-and-print quote styling */
 .quote{color:#193a4b}
@@ -139,28 +122,8 @@ td,th{padding:7px;border-bottom:1px solid #ddd}
 }
 /* Ensure the company logo retains measurable space in browser print rendering. */
 .quote .quote-brand img{display:block;width:auto;height:auto;min-width:0;max-width:112px;max-height:85px;object-fit:contain}
-@media print{
-  .quote .quote-brand{display:flex!important;align-items:flex-start!important}
-  .quote .quote-brand img:not([src]){display:none!important}
-  .quote .quote-brand img[src]{display:block!important;visibility:visible!important;opacity:1!important;max-width:100px!important;max-height:70px!important;width:auto!important;height:auto!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
-  .quote .quotehead{display:flex!important;align-items:flex-start!important}
-}
 /* Multi-page print layout: browser paginates rows, and repeats table header */
 .quote .repeat-identity{display:none}
-@media print{
-  .quote{overflow:visible!important;max-height:none!important;height:auto!important;break-inside:auto!important}
-  .quote table{display:table!important;break-inside:auto!important;page-break-inside:auto!important;width:100%!important}
-  .quote thead{display:table-header-group!important}
-  .quote tbody{display:table-row-group!important}
-  .quote tr{break-inside:avoid!important;page-break-inside:avoid!important}
-  .quote .repeat-identity{display:table-row!important}
-  .quote .repeat-identity th{font-size:8pt!important;text-align:left!important;background:#f3f7f8!important;padding:5px 8px!important;font-weight:600}
-  .quote .quotehead,.quote .quote-client{break-inside:avoid!important}
-  .quote .summary,.quote .signature,#qNotesBlock,#qDisclaimer{break-inside:avoid!important;page-break-inside:avoid!important}
-  .quote .summary{margin-left:auto}
-  .quote .signature{display:flex!important}
-  .quote td,.quote th{vertical-align:top}
-}
 @media screen{
   .rc-invalid{border:2px solid #b45309!important;background:#fff8ed!important}
   .rc-error-note{display:block;color:#92400e;font-size:11px;line-height:1.35;margin-top:4px}
@@ -175,9 +138,6 @@ td,th{padding:7px;border-bottom:1px solid #ddd}
 .private-costs input{min-width:105px}
 .private-costs .summary{max-width:470px}
 .private-costs .muted{line-height:1.5}
-@media print{
-  .private-costs,#privateCosts{display:none!important}
-}
 /* Invoices and receipts */
 .billing-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .billing-actions #billSaved{max-width:260px}
@@ -193,13 +153,6 @@ td,th{padding:7px;border-bottom:1px solid #ddd}
 .billing-document .bill-summary{margin-left:auto;max-width:340px}
 .billing-document .bill-summary p{display:flex;justify-content:space-between;gap:20px}
 .billing-document .bill-total{font-weight:700;border-top:2px solid #244a61;padding-top:9px}
-@media print{
-  body.rc-print-billing > header,body.rc-print-billing > main > :not(#billingSection),body.rc-print-billing #billingSection > :not(#billingDocument),body.rc-print-billing > .modal{display:none!important}
-  body.rc-print-billing #billingSection{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
-  body.rc-print-billing #billingDocument{display:block!important;border:0!important;padding:0!important;margin:0!important}
-  body.rc-print-billing #billingDocument table thead{display:table-header-group!important}
-  body.rc-print-billing #billingDocument tr{break-inside:avoid}
-}
 /* Accessible payment method radio buttons */
 .bill-payment-method{min-width:0;border:1px solid #d4dce0;border-radius:8px;padding:10px 12px}
 .bill-payment-method legend{font-weight:600;padding:0 5px}
@@ -220,9 +173,6 @@ td,th{padding:7px;border-bottom:1px solid #ddd}
 #qPaymentScheduleBlock{margin-top:14px}
 /* Backup reminder */
 #backupStatus.warning{color:#9b4a21;font-weight:600}
-@media print{
-  #backupStatus{display:none!important}
-}
 /* Inline phone error */
 #phoneError:empty{display:none}
 /* Section navigation inside the header */
@@ -232,13 +182,18 @@ header{flex-wrap:wrap;row-gap:10px}
 .main-nav button:hover:not(:disabled){background:#ffffff26}
 .main-nav button[aria-current="true"]{background:#fff;color:#153b50;font-weight:600}
 .rc-tab-hidden{display:none!important}
-@media print{
-  .main-nav{display:none!important}
-}
 /* Language toggle (EN/FR) */
 #lang{display:none!important}
 #langToggle{margin:0 0 0 auto;padding:4px 8px;background:transparent;color:#fff;font-size:14px;font-weight:700;letter-spacing:.5px;border:0;border-radius:6px;cursor:pointer;opacity:.9}
 #langToggle:hover,#langToggle:focus-visible{background:#ffffff26;opacity:1}
-@media print{
-  #langToggle{display:none!important}
-}
+/* Multi-page layout */
+.brand{color:#fff;text-decoration:none}
+.main-nav a{display:inline-block;padding:6px 12px;font-size:13px;color:#d6e8ee;text-decoration:none;border:1px solid transparent;border-radius:7px}
+.main-nav a:hover{background:#ffffff26}
+.main-nav a[aria-current="true"]{background:#fff;color:#153b50;font-weight:600}
+main.home h1{margin:10px 0 4px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.home-card{display:block;background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 8px #0001;text-decoration:none;color:inherit;border:1px solid transparent}
+.home-card:hover,.home-card:focus-visible{border-color:#087b80;box-shadow:0 2px 12px #0002}
+.home-card h2{margin:0 0 6px;font-size:18px;color:#153b50}
+.home-card p{margin:0;font-size:13px;color:#4a6573}

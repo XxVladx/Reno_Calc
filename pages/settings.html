@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>Reno Calc - Settings</title>
+    <link href="../assets/style.css" rel="stylesheet" />
+    <link href="../assets/print.css" rel="stylesheet" />
+</head>
+
+<body data-page="settings" data-root="..">
+    <script src="../js/layout.js"></script>
+    <script>rcHeader()</script>
+    <main>
+<section class="panel" id="settingsSection">
+    <h2 data-t="settings">Company &amp; tax settings</h2>
+
+    <div class="grid">
+        <div>
+            <label for="company" data-t="company">Company</label>
+            <input id="company" type="text" required />
+        </div>
+
+        <div>
+            <label for="email" data-t="email">Business email</label>
+            <input id="email" type="email"
+                   placeholder="contact@example.com" required />
+        </div>
+
+        <div>
+            <label for="phone" data-t="phone">Business phone</label>
+            <input id="phone" type="tel"
+                   placeholder="514-888-1234"
+                   pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
+                   title="Use format 514-888-1234" required />
+                   <small class="rc-error-note" id="phoneError" role="alert"></small>
+        </div>
+
+        <div>
+            <label for="address" data-t="address">Business address</label>
+            <input id="address" type="text" required />
+        </div>
+
+        <div>
+            <label for="country" data-t="country">Country</label>
+            <select id="country" required>
+                <option value="CA">Canada</option>
+                <option value="US">United States</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="region" data-t="region">Province / State</label>
+            <select id="region" required>
+                <option value="">Select a Province / State</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="tax1" data-t="tax1">Tax 1 name</label>
+            <input id="tax1" type="text" readonly />
+        </div>  
+
+        <div>
+            <label for="rate1" data-t="rate1">Tax 1 rate (%)</label>
+            <input id="rate1" type="number"
+                   min="0" max="100" step="0.001" readonly />
+        </div>
+
+        <div class="tax2-field">
+            <label for="tax2" data-t="tax2">Tax 2 name</label>
+            <input id="tax2" type="text" readonly />
+        </div>
+
+        <div class="tax2-field">
+            <label for="rate2" data-t="rate2">Tax 2 rate (%)</label>
+            <input id="rate2" type="number"
+                   min="0" max="100" step="0.001" readonly />
+        </div>
+
+        <div>
+            <label for="currency" data-t="currency">Currency</label>
+            <select id="currency" required>
+                <option value="CAD">CAD</option>
+                <option value="USD">USD</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="logo" data-t="logo">Company logo</label>
+            <input id="logo" type="file"
+                   accept="image/png,image/jpeg,image/webp" />
+        </div>
+    </div>
+
+    <p class="muted" data-t="taxHelp">Tax rates are reference values. Verify local tax rules before generating an estimate.</p>
+
+    <button type="button" data-t="saveSettings" id="saveSettings">Save settings</button>
+</section>
+    </main>
+    <script>rcFooter()</script>
+    <script src="../js/translations.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/settings.js"></script>
+    <script src="../js/estimate.js"></script>
+    <script src="../js/cost_profit.js"></script>
+    <script src="../js/projects.js"></script>
+    <script src="../js/invoices.js"></script>
+    <script>rcAfter()</script>
+</body>
+
+</html>

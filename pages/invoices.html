@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>Reno Calc - Invoices</title>
+    <link href="../assets/style.css" rel="stylesheet" />
+    <link href="../assets/print.css" rel="stylesheet" />
+</head>
+
+<body data-page="billing" data-root="..">
+    <script src="../js/layout.js"></script>
+    <script>rcHeader()</script>
+    <main>
+<section class="panel" id="billingSection">
+          <h2 id="billingHeading">Invoices &amp; Receipts</h2>
+          <p class="muted" id="billingHelp">Create an invoice from the current estimate, record payments, and issue a receipt. Only client-facing prices appear on documents.</p>
+          <div class="grid">
+            <div><label id="billNumberLabel" for="billNumber">Invoice number</label><input id="billNumber" type="text" maxlength="60"></div>
+            <div><label id="billDateLabel" for="billDate">Invoice date</label><input id="billDate" type="date"></div>
+            <div><label id="billDueLabel" for="billDue">Due date</label><input id="billDue" type="date"></div>
+            <div><label id="billPaidLabel" for="billPaid">New payment amount</label><input id="billPaid" type="number" min="0" step="0.01" value="0"></div>
+            <div><label id="billPaymentDateLabel" for="billPaymentDate">Payment date</label><input id="billPaymentDate" type="date"></div>
+            <fieldset class="bill-payment-method"><legend id="billMethodLabel">Payment method</legend>
+              <div class="bill-payment-options" id="billMethod">
+                <label><input type="radio" name="billPaymentMethod" value="cash"><span data-bill-method="cash">Cash</span></label>
+                <label><input type="radio" name="billPaymentMethod" value="cheque"><span data-bill-method="cheque">Cheque</span></label>
+                <label><input type="radio" name="billPaymentMethod" value="bank" checked><span data-bill-method="bank">Bank transfer</span></label>
+                <label><input type="radio" name="billPaymentMethod" value="card"><span data-bill-method="card">Card</span></label>
+                <label><input type="radio" name="billPaymentMethod" value="other"><span data-bill-method="other">Other</span></label>
+              </div>
+            </fieldset>
+            <div><label id="billReferenceLabel" for="billReference">Payment reference (optional)</label><input id="billReference" type="text" maxlength="100"></div>
+          </div>
+          <div class="billing-actions">
+            <button id="billAddPayment" type="button">Add Payment</button>
+          </div>
+          <div id="billPaymentHistory" class="bill-history" aria-live="polite"></div>
+          <div class="billing-actions">
+            <button id="billStatement" type="button">Full Payment Statement</button>
+          </div>
+          <div class="billing-actions">
+            <button id="billCreate" type="button">Create / Update Invoice</button>
+            <button id="billReceipt" type="button">Create Receipt</button>
+            <button id="billPrint" type="button">Print / Save PDF</button>
+            <button id="billSave" type="button">Save Invoice</button>
+          </div>
+          <div class="billing-actions"><label id="billSavedLabel" for="billSaved">Saved invoices</label><select id="billSaved"><option value="">Select invoice</option></select><button id="billOpen" type="button">Open</button><button id="billDelete" type="button">Delete</button></div>
+          <p class="muted" id="billStatus" role="status"></p>
+          <article id="billingDocument" class="billing-document" hidden></article>
+        </section>
+    </main>
+    <script>rcFooter()</script>
+    <script src="../js/translations.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/settings.js"></script>
+    <script src="../js/estimate.js"></script>
+    <script src="../js/cost_profit.js"></script>
+    <script src="../js/projects.js"></script>
+    <script src="../js/invoices.js"></script>
+    <script>rcAfter()</script>
+</body>
+
+</html>

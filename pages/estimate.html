@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>Reno Calc - Estimate</title>
+    <link href="../assets/style.css" rel="stylesheet" />
+    <link href="../assets/print.css" rel="stylesheet" />
+</head>
+
+<body data-page="estimate" data-root="..">
+    <script src="../js/layout.js"></script>
+    <script>rcHeader()</script>
+    <main>
+<section class="panel" id="estimateSection">
+            <h2 data-t="estimate">Estimate</h2>
+            <div class="grid">
+                <div>
+                    <label data-t="client">Client</label>
+                    <input id="client" />
+                </div>
+                <div>
+                    <label data-t="project">Project</label>
+                    <input id="project" />
+                </div>
+                <div>
+                    <label data-t="clientContact">Client contact / address</label>
+                    <input id="clientContact" />
+                </div>
+                <div>
+                    <label data-t="quoteNo">Estimate number</label>
+                    <input id="quoteNo" value="RC-001" />
+                </div>
+                <div>
+                    <label data-t="date">Date</label>
+                    <input id="date" type="date" />
+                </div>
+            </div>
+            <div class="panel" style="margin:16px 0;padding:14px;border:1px solid #dce7ea;box-shadow:none">
+                <h3 id="projectTaxTitle" style="margin-top:0">Estimate taxes</h3>
+                <div class="grid">
+                    <div>
+                        <label for="pTax1" id="pTax1NameLabel">Tax 1 name</label>
+                        <input id="pTax1" />
+                    </div>
+                    <div>
+                        <label for="pRate1" id="pRate1Label">Tax 1 rate (%)</label>
+                        <input id="pRate1" max="100" min="0" step="0.001" type="number" />
+                    </div>
+                    <div>
+                        <label for="pTax2" id="pTax2NameLabel">Tax 2 name</label>
+                        <input id="pTax2" />
+                    </div>
+                    <div>
+                        <label for="pRate2" id="pRate2Label">Tax 2 rate (%)</label>
+                        <input id="pRate2" max="100" min="0" step="0.001" type="number" />
+                    </div>
+                </div>
+                <p id="taxMismatch" role="status" style="color:#9a5810;font-size:13px">
+                </p>
+            </div>
+            <h3 data-t="items">Work items</h3>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-t="description">Description</th>
+                            <th data-t="unit">Unit</th>
+                            <th data-t="qty">Qty</th>
+                            <th data-t="price">Unit price</th>
+                            <th data-t="amount">Amount</th>
+                            <th>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows">
+                    </tbody>
+                </table>
+            </div>
+            <button data-t="add" id="add">Add Materials</button>
+            <div class="summary">
+                <p>
+                    <span data-t="subtotal">Subtotal</span>
+                    <b id="subtotal">
+                    </b>
+                </p>
+                <p>
+                    <span id="taxLabel1">
+                    </span>
+                    <b id="taxAmount1">
+                    </b>
+                </p>
+                <p>
+                    <span id="taxLabel2">
+                    </span>
+                    <b id="taxAmount2">
+                    </b>
+                </p>
+                <p class="strong">
+                    <span data-t="total">Total</span>
+                    <span id="total">
+                    </span>
+                </p>
+            </div>
+            <label class="section-field-label" for="notes" data-t="notes">Notes</label>
+            <textarea id="notes"></textarea>
+            <label class="section-field-label" for="paymentSchedule" data-t="paymentSchedule">Payment Schedule</label>
+            <textarea id="paymentSchedule"></textarea>
+            <p>
+                <label for="paperSize" id="paperLabel"
+                    style="display:inline-flex;align-items:center;gap:6px;margin-right:10px">
+                    Paper
+                    <select id="paperSize" style="width:auto;min-width:90px">
+                        <option value="Letter">Letter</option>
+                        <option value="A4">A4</option>
+                    </select>
+                </label>
+                <button id="preview" type="button">Preview estimate</button>
+                <button id="validateEstimate" type="button">Check estimate</button>
+                <button data-t="pdf" id="pdf">Print / Save PDF</button>
+                <button class="secondary" data-t="save" id="save">Save project</button>
+                <button class="secondary" data-t="load" id="loadBtn">Open project</button>
+                <!-- <button class="secondary" id="exportJson">Export JSON</button>
+                <input accept=".json" hidden="" id="load" type="file" /> -->
+            </p>
+            <div aria-live="polite" id="validationResults" role="status"
+                style="display:none;border:1px solid #d2e2e5;border-radius:8px;padding:12px;margin:12px 0;white-space:pre-line">
+            </div>
+            <p class="muted" data-t="local">Prototype: project files are saved locally; no account or payment system yet.</p>
+        
+        <span aria-live="polite" id="lockStatus" role="status"></span>
+        <p aria-live="polite" class="status" id="projectStatus"></p>
+        <p aria-live="polite" class="muted" id="draftStatus"></p>
+</section>
+<section aria-label="Estimate preview" class="quote" id="quote">
+            <div class="quotehead">
+                <div class="quote-brand">
+                    <img alt="" id="qLogo" />
+                    <div class="quote-company">
+                        <h1 id="qCompany">
+                        </h1>
+                        <p class="qContact" id="qContact">
+                        </p>
+                    </div>
+                </div>
+                <div class="quote-document">
+                    <h2 id="qTitle">
+                    </h2>
+                    <p id="qMeta">
+                    </p>
+                </div>
+            </div>
+            <div class="quote-client">
+                <div class="quote-client-main">
+                    <p id="qClient">
+                    </p>
+                    <p id="qClientContact">
+                    </p>
+                </div>
+                <p id="qProject">
+                </p>
+            </div>
+            <table>
+                <thead>
+                    <tr class="repeat-identity">
+                        <th colspan="5" id="qRepeatIdentity">
+                        </th>
+                    </tr>
+                    <tr>
+                        <th id="qh0">
+                        </th>
+                        <th id="qh1">
+                        </th>
+                        <th id="qh2">
+                        </th>
+                        <th id="qh3">
+                        </th>
+                        <th id="qh4">
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="qRows">
+                </tbody>
+            </table>
+            <div class="summary">
+                <p>
+                    <span id="qsLabel">
+                    </span>
+                    <b id="qs">
+                    </b>
+                </p>
+                <p>
+                    <span id="qt1Label">
+                    </span>
+                    <b id="qt1">
+                    </b>
+                </p>
+                <p>
+                    <span id="qt2Label">
+                    </span>
+                    <b id="qt2">
+                    </b>
+                </p>
+                <p class="strong">
+                    <span id="qTotalLabel">
+                    </span>
+                    <b id="qTotal">
+                    </b>
+                </p>
+            </div>
+            <div id="qNotesBlock">
+                <h3 id="qNotesTitle">
+                </h3>
+                <p id="qNotes" style="white-space:pre-wrap">
+                </p>
+            </div>
+            <div id="qPaymentScheduleBlock" style="display:none">
+                <h3 id="qPaymentScheduleTitle"></h3>
+                <p id="qPaymentSchedule" style="white-space:pre-wrap"></p>
+            </div>
+            <div class="signature">
+                <span id="sign">
+                </span>
+                <span id="signDate">
+                </span>
+            </div>
+            <p class="muted" id="qDisclaimer">
+            </p>
+        </section>
+    </main>
+    <script>rcFooter()</script>
+    <script src="../js/translations.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/settings.js"></script>
+    <script src="../js/estimate.js"></script>
+    <script src="../js/cost_profit.js"></script>
+    <script src="../js/projects.js"></script>
+    <script src="../js/invoices.js"></script>
+    <script>rcAfter()</script>
+</body>
+
+</html>

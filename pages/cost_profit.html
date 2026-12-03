@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>Reno Calc - Cost & profit</title>
+    <link href="../assets/style.css" rel="stylesheet" />
+    <link href="../assets/print.css" rel="stylesheet" />
+</head>
+
+<body data-page="costs" data-root="..">
+    <script src="../js/layout.js"></script>
+    <script>rcHeader()</script>
+    <main>
+<section class="panel private-costs" id="privateCosts">
+            <h2 id="costTitle">Internal cost &amp; profit calculator</h2>
+            <p class="muted" id="costHelp">Contractor-only information. Costs and profit never appear in the client estimate preview or printed PDF. JSON backups contain these values: keep backups private.</p>
+            <div class="grid">
+                <div>
+                    <label for="targetMargin" id="marginLabel">Target gross profit margin (%)</label>
+                    <input id="targetMargin" max="99.99" min="0" step="0.1" type="number" value="30" />
+                </div>
+            </div>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th id="costDescription">Work item</th>
+                            <th id="costMaterial">Material cost / unit</th>
+                            <th id="costLabor">Labor cost / unit</th>
+                            <th id="costQty">Qty</th>
+                            <th id="costTotal">Total cost</th>
+                            <th id="costSuggested">Suggested unit selling price</th>
+                        </tr>
+                    </thead>
+                    <tbody id="costRows">
+                    </tbody>
+                </table>
+            </div>
+            <div class="summary">
+                <p>
+                    <span id="costMaterialsLabel">Materials</span>
+                    <b id="costMaterialsValue">
+                    </b>
+                </p>
+                <p>
+                    <span id="costLaborLabel">Labor</span>
+                    <b id="costLaborValue">
+                    </b>
+                </p>
+                <p>
+                    <span id="costAllLabel">Total direct costs</span>
+                    <b id="costAllValue">
+                    </b>
+                </p>
+                <p>
+                    <span id="costRevenueLabel">Estimate subtotal (before taxes)</span>
+                    <b id="costRevenueValue">
+                    </b>
+                </p>
+                <p>
+                    <span id="costProfitLabel">Estimated gross profit</span>
+                    <b id="costProfitValue">
+                    </b>
+                </p>
+                <p>
+                    <span id="costMarginActualLabel">Actual gross margin</span>
+                    <b id="costMarginActualValue">
+                    </b>
+                </p>
+                <p>
+                    <span id="costRecommendedLabel">Suggested subtotal at target margin</span>
+                    <b id="costRecommendedValue">
+                    </b>
+                </p>
+            </div>
+            <p class="muted" id="costCaution">Gross profit excludes overhead, income taxes, financing, and any costs not entered above. Client tax amounts are excluded.</p>
+            <button id="applySuggested" type="button">Apply suggested unit prices</button>
+        </section>
+    </main>
+    <script>rcFooter()</script>
+    <script src="../js/translations.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/settings.js"></script>
+    <script src="../js/estimate.js"></script>
+    <script src="../js/cost_profit.js"></script>
+    <script src="../js/projects.js"></script>
+    <script src="../js/invoices.js"></script>
+    <script>rcAfter()</script>
+</body>
+
+</html>
