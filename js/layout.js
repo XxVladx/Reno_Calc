@@ -36,8 +36,7 @@
       return '<a data-nav="' + n[0] + '" href="' + root + '/pages/' + n[1] + '"' + (n[0] === page ? ' aria-current="true"' : '') + '>' + LABELS.en[n[0]] + '</a>';
     }).join('');
     document.body.insertAdjacentHTML('afterbegin',
-      '<header><a class="brand" href="' + root + '/index.html"><strong>▦ RENO CALC <small>WEB 0.4.11</small></strong></a>' +
-      '<select id="lang" aria-label="Language" hidden><option value="en">English</option><option value="fr">Français</option></select>' +
+'<header><a class="brand" href="' + root + '/index.html"><strong>▦ RENO CALC</strong></a>' +      '<select id="lang" aria-label="Language" hidden><option value="en">English</option><option value="fr">Français</option></select>' +
       '<button id="langToggle" type="button">EN</button>' +
       '<nav aria-label="Sections" class="main-nav" id="mainNav">' + nav + '</nav></header>');
     var lang = getLang();
