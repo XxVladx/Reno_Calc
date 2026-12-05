@@ -3,6 +3,18 @@
    Plain script (not an ES module): every page loads all js/ files, then layout.js calls rcStart(). */
 
 function refreshProjects() { const s = $('savedProjects'); if (!s) return; const current = s.value; s.replaceChildren(); const first = document.createElement('option'); first.value = ''; first.textContent = t('selectProject'); s.append(first); const projects = allProjects(); Object.entries(projects).sort((a, b) => (b[1].updatedAt || '').localeCompare(a[1].updatedAt || '')).forEach(([id, entry]) => { const o = document.createElement('option'); o.value = id; o.textContent = (entry.data?.finalizedAt ? '🔒 ' : '') + (entry.data?.quoteNo || id) + ' — ' + (entry.data?.client || entry.data?.project || '—'); s.append(o) }); s.value = projects[current] ? current : projects[activeProjectId] ? activeProjectId : ''; updateBackupStatus() }
+async function saveProjectToDatabase(data, existingId = null) {
+  const projects = allProjects();
+  const current = existingId ? projects[existingId] : null;
+  const dbId = current ? databaseProjectId(existingId, current) : null;
+  const result = await projectsApi(dbId ? 'PUT' : 'POST', dbId ? { db_id: dbId, data } : { data });
+  const id = 'db_' + result.id;
+  projects[id] = { dbId: Number(result.id), updatedAt: new Date().toISOString(), data };
+  if (existingId && existingId !== id) delete projects[existingId];
+  localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+  activeProjectId = id;
+  return id;
+}
 const lockText = (fr, en) => $('lang').value === 'fr' ? fr : en;
 function isLocked() { return !!(activeProjectId && allProjects()[activeProjectId]?.data?.finalizedAt) }
 function applyLock() {
@@ -15,8 +27,29 @@ function applyLock() {
 }
 const costLockObserver = new MutationObserver(() => { if (isLocked()) $('costRows').querySelectorAll('input').forEach(el => el.disabled = true) });
 const lockObserver = new MutationObserver(() => { if (isLocked()) $('rows').querySelectorAll('input,select,textarea,button').forEach(el => el.disabled = true) });
-function saveLocalConfirmed() { if (isLocked()) { alert(lockText('Déverrouillez le devis avant de le modifier.', 'Unlock the estimate before editing.')); return } const data = project(), projects = allProjects(); if (!activeProjectId) activeProjectId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8); const duplicate = Object.entries(projects).some(([id, entry]) => id !== activeProjectId && String(entry?.data?.quoteNo || '').trim().toUpperCase() === String(data.quoteNo || '').trim().toUpperCase()); if (duplicate) { alert($('lang').value === 'fr' ? 'Ce numéro de devis existe déjà. Choisissez un numéro unique.' : 'This estimate number is already used. Choose a unique number.'); return } projects[activeProjectId] = { updatedAt: new Date().toISOString(), data }; try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); markEstimateNumberUsed(); refreshProjects(); clearDraft(); showStatus('saved') } catch (e) { showStatus('storageError') } }
-function deleteProjectConfirmed(id) { const projects = allProjects(); if (projects[id]?.data?.finalizedAt) { alert(lockText('Déverrouillez le devis avant de le supprimer.', 'Unlock the estimate before deleting it.')); return } if (!projects[id]) { showStatus('noProject'); return } delete projects[id]; try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); if (activeProjectId === id) activeProjectId = null; refreshProjects(); showStatus('deleted') } catch (e) { showStatus('storageError') } }
+async function saveLocalConfirmed() {
+  if (isLocked()) { alert(lockText('Déverrouillez le devis avant de le modifier.', 'Unlock the estimate before editing.')); return; }
+  const data = project(), projects = allProjects();
+  const duplicate = Object.entries(projects).some(([id, entry]) => id !== activeProjectId && String(entry?.data?.quoteNo || '').trim().toUpperCase() === String(data.quoteNo || '').trim().toUpperCase());
+  if (duplicate) { alert($('lang').value === 'fr' ? 'Ce numéro de devis existe déjà. Choisissez un numéro unique.' : 'This estimate number is already used. Choose a unique number.'); return; }
+  try {
+    const id = await saveProjectToDatabase(data, activeProjectId);
+    markEstimateNumberUsed(); refreshProjects(); clearDraft(); showStatus('saved'); applyLock();
+  } catch (e) { console.error(e); alert(( $('lang').value === 'fr' ? 'Échec de l’enregistrement dans la base de données : ' : 'Database save failed: ') + e.message); }
+}
+async function deleteProjectConfirmed(id) {
+  const projects = allProjects(), entry = projects[id];
+  if (entry?.data?.finalizedAt) { alert(lockText('Déverrouillez le devis avant de le supprimer.', 'Unlock the estimate before deleting it.')); return; }
+  if (!entry) { showStatus('noProject'); return; }
+  try {
+    const dbId = databaseProjectId(id, entry);
+    if (!dbId) throw new Error('This project has no database ID. Refresh the project list and try again.');
+    await projectsApi('DELETE', { id: dbId }, dbId);
+    delete projects[id]; localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+    if (activeProjectId === id) activeProjectId = null;
+    refreshProjects(); showStatus('deleted');
+  } catch (e) { console.error(e); alert(( $('lang').value === 'fr' ? 'Échec de la suppression : ' : 'Delete failed: ') + e.message); }
+}
 
 /* Startup wiring, called by rcStart() in common.js. Kept in the original order on purpose. */
 function wireProjects1() {
@@ -30,25 +63,25 @@ $('lang').addEventListener('change', () => { $('backupAll').textContent = backup
 function wireProjects2() {
 costLockObserver.observe($('costRows'), { childList: true, subtree: true });
 lockObserver.observe($('rows'), { childList: true, subtree: true });
-$('finalizeEstimate').onclick = () => {
+$('finalizeEstimate').onclick = async () => {
   if (!activeProjectId) { alert(lockText('Enregistrez d’abord le devis.', 'Save the estimate first.')); return }
   if (isLocked()) return;
   if (!confirm(lockText('Finaliser et verrouiller ce devis ? Il restera consultable et imprimable.', 'Finalize and lock this estimate? It will remain viewable and printable.'))) return;
   const projects = allProjects(), entry = projects[activeProjectId]; if (!entry) return;
-  // Capture the latest visible fields before locking.
-  entry.data = project(); entry.data.finalizedAt = new Date().toISOString(); entry.updatedAt = new Date().toISOString();
-  try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); clearDraft(); refreshProjects(); applyLock() } catch (e) { alert(lockText('Échec de l’enregistrement.', 'Could not save the finalized estimate.')) }
+  const data = project(); data.finalizedAt = new Date().toISOString();
+  try { await saveProjectToDatabase(data, activeProjectId); clearDraft(); refreshProjects(); applyLock(); }
+  catch (e) { alert(lockText('Échec de l’enregistrement : ', 'Could not save the finalized estimate: ') + e.message); }
 };
-$('unlockEstimate').onclick = () => {
+$('unlockEstimate').onclick = async () => {
   if (!isLocked()) return;
   if (!confirm(lockText('Déverrouiller ce devis pour le modifier ?', 'Unlock this estimate for editing?'))) return;
-  const projects = allProjects(); delete projects[activeProjectId].data.finalizedAt;
-  projects[activeProjectId].updatedAt = new Date().toISOString();
-  try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); refreshProjects(); applyLock() } catch (e) { alert(lockText('Impossible de déverrouiller le devis.', 'Could not unlock the estimate.')) }
+  const projects = allProjects(), data = { ...projects[activeProjectId].data }; delete data.finalizedAt;
+  try { await saveProjectToDatabase(data, activeProjectId); refreshProjects(); applyLock(); }
+  catch (e) { alert(lockText('Impossible de déverrouiller le devis : ', 'Could not unlock the estimate: ') + e.message); }
 };
 $('lang').addEventListener('change', () => { $('finalizeEstimate').textContent = lockText('Finaliser le devis', 'Finalize estimate'); $('unlockEstimate').textContent = lockText('Déverrouiller le devis', 'Unlock estimate'); applyLock() });
 $('saveLocal').onclick = () => { if (!activeProjectId) { showActionDialog('save', () => saveLocalConfirmed()); return } saveLocalConfirmed() };
-$('openLocal').onclick = () => { if (draftTimer !== null || draftHasContent() && draftSignature() !== lastDraftSignature) { if (!confirm($('lang').value === 'fr' ? 'Abandonner les modifications non enregistrées du devis actuel ?' : 'Discard unsaved changes to the current estimate?')) return } clearDraft(); const id = $('savedProjects').value, p = allProjects()[id]; if (!p) { showStatus('noProject'); return } try { restoreProject(p.data); activeProjectId = id; refreshProjects(); applyLock(); showStatus('opened') } catch (e) { alert(e.message) } };
+$('openLocal').onclick = async () => { if (draftTimer !== null || draftHasContent() && draftSignature() !== lastDraftSignature) { if (!confirm($('lang').value === 'fr' ? 'Abandonner les modifications non enregistrées du devis actuel ?' : 'Discard unsaved changes to the current estimate?')) return } clearDraft(); const id = $('savedProjects').value; try { await syncProjectsFromDatabase(); } catch (e) { alert(e.message); return; } const p = allProjects()[id]; if (!p) { showStatus('noProject'); return } try { restoreProject(p.data); activeProjectId = id; refreshProjects(); applyLock(); showStatus('opened') } catch (e) { alert(e.message) } };
 $('deleteLocal').onclick = () => { const id = $('savedProjects').value, projects = allProjects(); if (!id || !projects[id]) { showStatus('noProject'); return } showActionDialog('delete', () => deleteProjectConfirmed(id)); };
 $('newProject').onclick = () => {
   if (!confirm(t('confirmNew'))) return; clearDraft(); activeProjectId = null; applyLock(); items = [{ description: '', unit: '', qty: 1, price: 0 }]; $('targetMargin').value = 30; for (const k of ['client', 'clientContact', 'project', 'notes']) $(k).value = ''; $('quoteNo').value = nextEstimateNumber();
@@ -69,6 +102,7 @@ function wireProjects4() {
 $('finalizeEstimate').textContent = lockText('Finaliser le devis', 'Finalize estimate');
 $('unlockEstimate').textContent = lockText('Déverrouiller le devis', 'Unlock estimate');
 applyLock();
+syncProjectsFromDatabase().catch(e => { console.error(e); $('projectStatus').textContent = ( $('lang').value === 'fr' ? 'Connexion aux projets impossible : ' : 'Could not load projects from database: ') + e.message; });
 $('backupAll').textContent = backupText('Sauvegarder tous les devis', 'Backup all projects');
 $('restoreAll').textContent = backupText('Restaurer une sauvegarde', 'Restore backup');
 }

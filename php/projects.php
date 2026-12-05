@@ -13,11 +13,15 @@ if ($method === 'GET') {
         $items = $pdo->prepare('SELECT description, unit, quantity AS qty, unit_price AS price, material_cost AS materialCost, labor_cost AS laborCost FROM project_items WHERE project_id=? ORDER BY sort_order, id');
         $items->execute([$id]);
         $project['items'] = $items->fetchAll();
+        $project['project_data'] = $project['project_data'] ? json_decode($project['project_data'], true) : null;
         jsonResponse(['success' => true, 'data' => $project]);
     }
-    $q = $pdo->prepare('SELECT id, client_id, project_name, project_number, quote_number, status, estimate_date, start_date, expected_end_date, subtotal, total, currency, updated_at FROM projects WHERE company_id=? ORDER BY updated_at DESC');
+    $q = $pdo->prepare('SELECT id, client_id, project_name, project_number, quote_number, status, estimate_date, start_date, expected_end_date, subtotal, total, currency, updated_at, project_data FROM projects WHERE company_id=? ORDER BY updated_at DESC');
     $q->execute([$companyId]);
-    jsonResponse(['success' => true, 'data' => $q->fetchAll()]);
+    $rows = $q->fetchAll();
+    foreach ($rows as &$row) $row['project_data'] = $row['project_data'] ? json_decode($row['project_data'], true) : null;
+    unset($row);
+    jsonResponse(['success' => true, 'data' => $rows]);
 }
 
 $data = requestData();
@@ -46,6 +50,10 @@ foreach ($items as $item) { $qty=(float)($item['qty'] ?? 0); $price=(float)($ite
 $tax1 = $subtotal * $tax1Rate / 100; $tax2 = ($subtotal + $tax1) * $tax2Rate / 100; $total = $subtotal + $tax1 + $tax2;
 $margin = isset($payload['targetMargin']) ? (float)$payload['targetMargin'] : 0;
 $status = !empty($payload['finalizedAt']) ? 'approved' : 'draft';
+$projectJson = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+if ($projectJson === false) jsonResponse(['success' => false, 'message' => 'Estimate data could not be encoded.'], 422);
+$isLocked = !empty($payload['finalizedAt']) ? 1 : 0;
+$lockedAt = $isLocked ? date('Y-m-d H:i:s', strtotime((string)$payload['finalizedAt'])) : null;
 $clientId = positiveId($payload['client_id'] ?? null);
 $quoteNo = trim((string)($payload['quoteNo'] ?? '')) ?: null;
 $date = $payload['date'] ?? null;
@@ -56,14 +64,14 @@ $clientContact = trim((string)($payload['clientContact'] ?? ''));
 try {
     $pdo->beginTransaction();
     if ($method === 'POST') {
-        $q = $pdo->prepare('INSERT INTO projects (company_id, client_id, project_name, quote_number, status, client_contact_snapshot, estimate_date, notes, payment_schedule, currency, tax1_name, tax1_rate, tax2_name, tax2_rate, subtotal, tax1_amount, tax2_amount, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $q->execute([$companyId,$clientId,$projectName,$quoteNo,$status,$clientContact,$date ?: null,$notes,$paymentSchedule,$currency,$taxes['tax1'] ?? null,$tax1Rate,$taxes['tax2'] ?? null,$tax2Rate,$subtotal,$tax1,$tax2,$total]);
+        $q = $pdo->prepare('INSERT INTO projects (company_id, client_id, project_name, quote_number, status, client_contact_snapshot, estimate_date, notes, payment_schedule, currency, tax1_name, tax1_rate, tax2_name, tax2_rate, subtotal, tax1_amount, tax2_amount, total, project_data, is_locked, locked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $q->execute([$companyId,$clientId,$projectName,$quoteNo,$status,$clientContact,$date ?: null,$notes,$paymentSchedule,$currency,$taxes['tax1'] ?? null,$tax1Rate,$taxes['tax2'] ?? null,$tax2Rate,$subtotal,$tax1,$tax2,$total,$projectJson,$isLocked,$lockedAt]);
         $id = (int)$pdo->lastInsertId();
     } else {
         $id = positiveId($_GET['id'] ?? $data['db_id'] ?? null);
         if (!$id) jsonResponse(['success' => false, 'message' => 'For updates, pass the numeric database project id as ?id= or db_id.'], 400);
-        $q = $pdo->prepare('UPDATE projects SET client_id=?, project_name=?, quote_number=?, status=?, client_contact_snapshot=?, estimate_date=?, notes=?, payment_schedule=?, currency=?, tax1_name=?, tax1_rate=?, tax2_name=?, tax2_rate=?, subtotal=?, tax1_amount=?, tax2_amount=?, total=? WHERE id=? AND company_id=?');
-        $q->execute([$clientId,$projectName,$quoteNo,$status,$clientContact,$date ?: null,$notes,$paymentSchedule,$currency,$taxes['tax1'] ?? null,$tax1Rate,$taxes['tax2'] ?? null,$tax2Rate,$subtotal,$tax1,$tax2,$total,$id,$companyId]);
+        $q = $pdo->prepare('UPDATE projects SET client_id=?, project_name=?, quote_number=?, status=?, client_contact_snapshot=?, estimate_date=?, notes=?, payment_schedule=?, currency=?, tax1_name=?, tax1_rate=?, tax2_name=?, tax2_rate=?, subtotal=?, tax1_amount=?, tax2_amount=?, total=?, project_data=?, is_locked=?, locked_at=? WHERE id=? AND company_id=?');
+        $q->execute([$clientId,$projectName,$quoteNo,$status,$clientContact,$date ?: null,$notes,$paymentSchedule,$currency,$taxes['tax1'] ?? null,$tax1Rate,$taxes['tax2'] ?? null,$tax2Rate,$subtotal,$tax1,$tax2,$total,$projectJson,$isLocked,$lockedAt,$id,$companyId]);
         if (!$q->rowCount() && !$pdo->query('SELECT 1')->fetchColumn()) { /* no-op: rowCount can be zero for unchanged data */ }
         $check = $pdo->prepare('SELECT id FROM projects WHERE id=? AND company_id=?'); $check->execute([$id,$companyId]);
         if (!$check->fetch()) { $pdo->rollBack(); jsonResponse(['success' => false, 'message' => 'Project not found.'], 404); }

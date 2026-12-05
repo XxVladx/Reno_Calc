@@ -5,6 +5,35 @@
 function storeSettings() { try { const s = settings(); if (s.phone.trim() !== '' && !PHONE_RE.test(s.phone.trim())) { try { s.phone = JSON.parse(localStorage.getItem('rc_settings') || '{}').phone || '' } catch (e) { s.phone = '' } } else s.phone = s.phone.trim(); localStorage.setItem('rc_settings', JSON.stringify({ ...s, logo })); return true } catch (e) { alert(t('storageError')); return false } }
 function companyLogo() { try { const saved = JSON.parse(localStorage.getItem('rc_settings') || '{}'); return typeof saved.logo === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(saved.logo) ? saved.logo : '' } catch (e) { return '' } }
 const PROJECTS_KEY = 'rc_projects_v2';
+const PROJECTS_API = location.pathname.includes('/pages/') ? '../php/projects.php' : 'php/projects.php';
+let projectsApiReady = false;
+async function projectsApi(method = 'GET', body = null, id = null) {
+  const url = PROJECTS_API + (id ? '?id=' + encodeURIComponent(id) : '');
+  const response = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
+  let result;
+  try { result = await response.json(); } catch (_) { throw new Error('The projects API returned an invalid response.'); }
+  if (!response.ok || !result.success) throw new Error(result.message || ('Projects API error (' + response.status + ').'));
+  return result;
+}
+function databaseProjectId(id, entry) { return Number(entry?.dbId || (String(id).startsWith('db_') ? String(id).slice(3) : 0)) || null; }
+function normalizeDatabaseProject(row) {
+  const id = 'db_' + row.id;
+  const data = row.project_data && typeof row.project_data === 'object' ? row.project_data : {
+    client: '', clientContact: row.client_contact_snapshot || '', project: row.project_name || '', quoteNo: row.quote_number || '', date: row.estimate_date || '', notes: row.notes || '', paymentSchedule: row.payment_schedule || '', items: row.items || [], projectTaxes: { tax1: row.tax1_name || '', rate1: row.tax1_rate || 0, tax2: row.tax2_name || '', rate2: row.tax2_rate || 0 }, settings: { currency: row.currency || 'CAD' }
+  };
+  return [id, { dbId: Number(row.id), updatedAt: row.updated_at || new Date().toISOString(), data }];
+}
+async function syncProjectsFromDatabase() {
+  const result = await projectsApi('GET');
+  const previous = allProjects();
+  const projects = Object.fromEntries((result.data || []).map(normalizeDatabaseProject));
+  // Keep legacy browser-only projects visible until they are explicitly saved/imported to MySQL.
+  for (const [legacyId, entry] of Object.entries(previous)) if (!databaseProjectId(legacyId, entry)) projects[legacyId] = entry;
+  localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+  projectsApiReady = true;
+  refreshProjects();
+  return projects;
+}
 // Sequential numbering: ignore legacy random IDs and contaminated old counters.
 const ESTIMATE_SEQ_KEY = 'rc_estimate_next_sequential_v032';
 function numberLabel(n) { return 'RC-' + String(n).padStart(3, '0') }
